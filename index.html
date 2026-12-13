@@ -33,13 +33,50 @@ dialog{width:min(620px,94vw);background:#272236;color:inherit;border:1px solid #
 .controls button{font-size:14px;padding:7px 12px}
 #count{color:#ffc675;font:bold 13px monospace}
 @media(max-width:600px){.controls{gap:5px;flex-wrap:wrap}.controls button{font-size:13px;padding:7px}#count{font-size:11px}#stage{min-width:740px}}
+.courier{width:10%;z-index:4}
+.courier .tag{font-size:12px;bottom:-10%;padding:2px 7px}
+.courier .item{display:none}
+.walker.glance .eyes{transform:translateX(-3px)}
 </style>
 <main><header><strong>OTV Agency</strong><h1>After Hours</h1><button class="push" id="cast">Cast · 23</button></header>
 <div id="view"><div id="stage"></div></div>
 <div class="hint">← Swipe to explore the office →</div><div class="controls"><span id="count"></span><button id="pause">Pause</button><button id="audio">Voices off</button><button id="skip">Next take →</button></div><nav aria-label="Office rooms"></nav>
 <footer><div><small>Season 01 &nbsp; / &nbsp; Episode 01</small><h2>Who Approved FINAL_final_v7?</h2><p>Tap a teammate for a confessional. All scenes are fictional.</p></div><button class="gold push" id="play">▶ &nbsp; Play episode</button></footer></main>
 <dialog><button id="close" aria-label="Close">✕</button><div id="panel"></div></dialog>
-<script>// Each room lists the two rear desks first. All interview lines are fictional.
+<script>// The same drawn body, wardrobe and facial features are used in every shot.
+const wardrobe={1:'#fff1da',3:'#35302f',8:'#f5dfbe',12:'#949576',13:'#3b3e32',21:'#30353d'}
+const fabric=i=>wardrobe[i]||['#e56d79','#558593','#eda440','#23646d','#8973c9','#429a89','#f16f49','#5595c2'][i%8]
+function featured(i){
+ const cory=i===3, verge=i===1, pixel=i===8, long=verge||i===13, beard=[3,12,21].includes(i)
+ const skin=skinTone(i), hair=i===21?'#655d58':'#241c20', coat=fabric(i)
+ const chest=path('M-55 125L-55 78Q-53 61 -17 53L17 53Q53 61 55 78L55 125Q0 134 -55 125Z',coat)+
+ path('M-17 32V58Q0 83 17 58V32Z',skin)+
+ (cory?path('M-26 57Q0 94 26 57M-39 103L-36 116M34 110L40 94')+
+ repeat(17,j=>oval(-31+j*3.9,60+47*Math.sin(Math.PI*j/16),3.8,4,j%2?'#b87139':'#95512b')):
+ path('M-24 54L0 72L24 54L15 126H-15Z',long||pixel?'#1b3732':'#fff9df')+
+ path('M-23 52L-37 73L-27 77L-34 84L-5 125ZM23 52L37 73L27 77L34 84L5 125Z',coat)+
+ (verge?'<g stroke="#db9a43" stroke-width="2">'+path('M-15 60L0 85L15 60')+oval(0,85,4,5,honey)+'</g>':''))
+ const bun=oval(0,-58,25,20,hair)+repeat(6,j=>`<g transform="rotate(${j*28-72} 0 -48)" stroke="#15141b" stroke-width="2">`+path('M-5 -45 Q-15 -73 1 -79 Q10 -83 11 -75 Q-2 -72 6 -47Z',j%2?'#392a25':'#261e1b')+'</g>')
+ const waves=path('M-39 52 Q-65 43 -55 16 Q-46 -4 -51 -12 Q-55 -48 -17 -53 Q12 -70 35 -46 Q57 -34 51 -3 Q46 12 55 23 Q67 52 32 61L0 40Z',hair)
+ const crown=long?path('M-40 14 Q-64 -40 -12 -51 Q38 -72 45 -12L40 14 Q38 -19 16 -38 Q-3 -15 -33 -16Z',hair)+
+ '<g stroke="#513738" stroke-width="2">'+path('M-49 33Q-39 22 -44 5Q-50 -19 -18 -33M26 -40Q46 -24 44 0Q40 17 50 30')+'</g>':
+ pixel?repeat(13,j=>oval(-39+j*6.5,-22-24*Math.sin(j*Math.PI/12),10,12,hair)):
+ cory?bun+path('M-40 6Q-55 -56 0 -51 Q52 -52 39 7L33 -20Q28 -34 0 -31Q-35 -34 -35 -14Z',hair)+
+ '<g stroke="#48352d">'+path('M-35 -26Q-31 -44 -12 -47M-20 -33Q-17 -42 -8 -46M16 -32L7 -46M31 -27Q29 -38 16 -45')+'</g>':
+ path('M-39 5Q-50 -39 -22 -46Q-9 -56 36 -47L29 -41Q51 -38 39 6L32 -23Q5 -37 -28 -25Z',hair)+path('M-29 -33Q-5 -49 19 -42')
+ const eyes=repeat(2,j=>group(j?17:-17,1,1,
+ path('M-12 -9Q-4 -16 10 -10L10 -8Q-3 -12 -12 -7Z',hair)+
+ '<g class="eyes">'+path('M-11 1Q-2 -9 11 1Q3 12 -11 1Z','#fff6e7')+oval(0,1,4,5,'#493022')+'<circle cx="1" cy="-1" r="1.6" fill="white" stroke="none"/></g>'+
+ (cory||pixel?`<g stroke="${pixel?'#dfad72':'#16141d'}" stroke-width="3.5">`+rect(-15,-7,30,20,'none',7)+'</g>':'')))
+ const face=oval(-38,8,8,12,skin)+oval(38,8,8,12,skin)+
+ path('M-40 -8Q-41 -46 0 -45Q42 -44 40 -8L35 24Q24 46 0 49Q-27 44 -36 21Z',skin)+crown+
+ (beard?path('M-37 6Q-27 33 -18 23Q-11 17 0 20Q12 16 19 23Q29 32 37 6L34 30Q0 74 -34 30Z',hair):oval(-40,19,3,4,honey)+oval(40,19,3,4,honey))+
+ eyes+(pixel||cory?path('M-3 0H3'):'')+path('M-1 7L-4 15Q0 18 5 15')+
+ (beard?path('M-16 26Q-1 29 16 26Q2 43 -16 26Z','#fffaf0'):path('M-12 26Q0 29 12 25Q1 37 -12 26Z','#c35b52'))+
+ '<g class="lip">'+oval(0,30,10,6,ink)+oval(0,33,5,2,'#ee8267')+'</g>'
+ return (long?waves:'')+chest+'<g class="head">'+face+'</g>'
+}
+</script><script>// Each room lists the two rear desks first. All interview lines are fictional.
 const rooms=['Front Office','Creative Studio','Client Services','The Lab','Operations']
 const team=[
 ['Dotty Parton','Executive assistant','I blocked off an hour for Cory to catch up. He used it to schedule a meeting about getting an hour back.'],
@@ -76,9 +113,9 @@ const group=(x,y,s,body)=>`<g transform="translate(${x} ${y}) scale(${s})">${bod
 const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
 const svg=(box,body)=>`<svg aria-hidden="true" viewBox="${box}" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
 // Local coordinates put the head at (0,0) for both the wide shot and close-ups.
-const portraits={}
 const skinTone=i=>({1:'#a45c35',8:'#85462c',12:'#cd8a5d',13:'#f6bd97',21:'#c9895e'})[i]||['#c47c51','#925032','#824128','#a45635','#ffbb89','#7d4439','#f8af74'][i%7]
 function actor(i){
+ if(wardrobe[i])return featured(i)
  const skin=skinTone(i)
  const hair=({1:ink,8:ink,12:ink,13:ink,21:"#777174"})[i]||[ink,'#452938','#301f32','#302236','#784237','#e5a354','#442739'][i%7]
  const shirt=({1:"#ffefd8",3:"#39302c",8:"#fce5c5",12:"#8f9777",13:"#353732",21:"#303b36"})[i]||['#e56d79','#558593','#eda440','#23646d','#8973c9','#429a89','#f16f49','#5595c2'][i%8]
@@ -87,7 +124,7 @@ function actor(i){
  const specs=[0,3,5,8,10,11,15,17].includes(i)
  const back=i===1?rect(-54,-39,108,102,hair,42)+repeat(10,j=>oval(j%2?44:-44,-19+Math.floor(j/2)*17,14,18,hair)):long?rect(-53,-45,106,121,hair,42)+oval(15,-50,32,27,hair):''
  const top=i===1?path('M-45 18 Q-69 -42 -13 -54 Q37 -72 47 -12 Q21 -22 13 -41 Q-23 -29 -45 18Z',hair):curls?repeat(7,j=>oval(-43+j*14,-29-Math.sin(j*.51)*20,16,17,hair)):
- i===3?oval(4,-60,25,18,hair)+repeat(5,j=>oval(-14+j*9,-65-Math.sin(j)*5,7,12,'#34252b'))+path('M-42 -5Q-56 -55 0 -51Q48 -52 43 -6L32 -26Q-5 -40 -33 -25Z',hair):
+ i===3?rect(-48,-52,96,31,ink,15)+rect(-50,-32,111,11,shirt,5)+path('M-9 -46L0 -35L9 -46L0 -41Z',honey):
  i%4===1?path('M-42 -2 Q-64 -65 -13 -53 Q5 -70 43 -58 L35 -51 L56 -49 Q50 -21 21 -24 Q-19 -35 -36 -18Z',hair):
  path('M-43 2 Q-64 -46 -16 -53 Q38 -67 46 -14 Q24 -15 14 -34 Q1 -14 -33 -13Z',hair)
  const eyes=repeat(2,j=>group(j?18:-18,0,1,
@@ -98,7 +135,6 @@ function actor(i){
  rect(-17,31,34,37,skin,12)+path('M-19 51L0 68L-21 81L-33 55ZM19 51L0 68L21 81L33 55Z','#ffe8be')+
  (i===1?path('M-22 50L0 115L22 50L0 66Z','#193736')+oval(0,78,5,5,honey):i%3===1?path('M0 68L10 78L5 86L12 121H-12L-5 86L-10 78Z',ink):'')+
  path('M-45 90L-42 113M45 90L42 113')+
- (i===3?repeat(13,j=>oval(-34+j*5.7,68+Math.sin(j*Math.PI/12)*34,4,4,'#ac6835')):'')+
  ( '<g class="head">'+oval(-42,11,10,13,skin)+oval(42,11,10,13,skin)+rect(-43,-44,86,96,skin,37)+top+
  (beard?path('M-42 10Q-29 33 0 22Q29 33 42 10Q44 55 0 57Q-44 55 -42 10Z',hair):'')+
  eyes+(specs?path('M-3 0H3'):'')+path('M0 6L-5 17L3 18')+
@@ -186,8 +222,53 @@ $('nav').innerHTML=rooms.map((r,n)=>`<button onclick="showRoom(${n})">${r}</butt
 $('#cast').onclick=directory
 $('#play').onclick=()=>scene(0)
 $('#close').onclick=()=>dialog.close()
-
-// Each row pairs cast IDs with alternating lines. The silent beat at the end is intentional.
+</script><script>// Props share one coordinate system with the hands, so ownership can change at contact.
+function prop(type){
+ const paper=rect(-23,-28,46,55,'#ffefd1',3)
+ if(type===0)return path('M-33 -18H-8L0 -12H34V23H-33Z','#d78c33')+rect(-29,-13,57,27,'#fff2ce')+path('M-33 -7H37L32 24H-31Z','#ffbf48')+rect(-18,0,24,9,'#ffefd1')
+ if(type===1)return paper+rect(-17,-21,34,27,'#dd817b')+path('M-16 4L-4 -9L4 -2L10 -11L17 4Z','#315e62')+path('M-15 14H13M-15 20H5')
+ if(type===2)return rect(-28,-23,56,46,'#d89658',3)+rect(-7,-23,14,20,'#f5d294')+rect(-21,5,22,11,'#fff2d2')
+ if(type===3)return rect(-30,-21,60,42,'#fff5d9',3)+path('M-28 -19L0 3L28 -19')
+ return rect(-16,-24,32,48,'#5d516c',5)+rect(-11,-18,22,32,'#75c5c2')+path('M-3 19H3')
+}
+function courier(i){
+ return walker(i).replace('class="walker"','class="walker courier"').replace('</svg>',group(62,116,1,prop((current+2)%5))+'</svg>')
+}
+function stride(el,swing){
+ el.querySelectorAll('.leg').forEach((leg,k)=>{
+  const angle=swing*(k?1:-1)
+  leg.setAttribute('transform','rotate('+angle*29+')')
+  leg.querySelector('.shin').setAttribute('transform','translate(0 42) rotate('+Math.max(0,angle*21)+')')
+ })
+}
+function route(){
+ const el=$('.courier')
+ if(!el)return
+ // A delivery route loops between the two workstations with a stop at each end.
+ const legTime=7400, time=elapsed%legTime, reverse=Math.floor(elapsed/legTime)%2
+ const t=Math.max(0,Math.min(1,(time-800)/5500))
+ const swing=t>0&&t<1?Math.sin(elapsed/104):0
+ el.style.left=(reverse?76-52*t:24+52*t)+'%'
+ el.style.top=(33+9*Math.sin(t*Math.PI)-Math.abs(swing)*.6)+'%'
+ el.style.transform='translateX(-50%)'
+ el.querySelector('svg').style.transform='scaleX('+(reverse?-1:1)+')'
+ stride(el,swing)
+ el.querySelector('.arm').setAttribute('transform','rotate('+(18+25*swing)+')')
+}
+// Reach, transfer midway through the second reply, and retract with the item.
+function exchange(el,j,time,walking,talking,swing){
+ const reach=Math.max(0,Math.min(1,(time-4800)/800,(7200-time)/800))
+ const carrying=j===(time<6000?0:1)
+ const angle=carrying?32+58*reach:reach*90+(1-reach)*(talking?46+14*Math.sin(elapsed/170):12+swing*22)
+ const arms=el.querySelectorAll('.arm')
+ arms[0].setAttribute('transform','rotate('+(12+27*swing)+')')
+ arms[1].setAttribute('transform','rotate('+(-angle)+')')
+ const item=el.querySelector('.item')
+ item.style.display=carrying?'':'none'
+ const radians=angle*Math.PI/180
+ item.setAttribute('transform',`translate(${55+54*Math.sin(radians)} ${68+54*Math.cos(radians)})`)
+}
+</script><script>// Each row pairs cast IDs with alternating lines. The silent beat at the end is intentional.
 const takes=[
 [
 [3,1,'Verge, why is there a camera in here?','You asked for more behind-the-scenes content.','I meant the work.','We’ve been waiting for you to start.'],
@@ -229,8 +310,8 @@ function speak(){
 // Legs rotate from the hip. The lower leg bends on the return stroke.
 function walker(i,side){
  const leg=x=>group(x,121,1,'<g class="leg">'+rect(-14,-3,28,55,'#434059',8)+'<g class="shin" transform="translate(0 42)">'+rect(-13,-8,26,48,'#434059',7)+rect(-15,31,42,17,ink,7)+rect(-15,44,42,6,'#ffe5bc',2)+'</g></g>')
- const arm=x=>group(x,76,1,'<g class="arm">'+rect(-12,0,24,57,i===1?'#ffefd8':i===3?'#39302c':'#483e50',12)+oval(0,54,12,13,skinTone(i))+'</g>')
- const art=svg('-100 -90 200 322',oval(0,214,73,10,'#291c3866')+'<g class="body">'+leg(-22)+leg(22)+actor(i)+arm(-55)+arm(55)+'</g>')
+ const arm=x=>group(x,76,1,'<g class="arm">'+rect(-11,0,22,55,skinTone(i),11)+rect(-14,-10,28,i===3?32:57,fabric(i),12)+oval(0,54,11,12,skinTone(i))+'</g>')
+ const art=svg('-100 -90 200 322',oval(0,214,73,10,'#291c3866')+'<g class="body">'+leg(-22)+leg(22)+actor(i)+arm(-55)+arm(55)+'<g class="item">'+prop((current+counters[current])%5)+'</g></g>')
  return `<button class="walker" id="p${i}" onclick="meet(${i})" aria-label="${team[i][0]}">${art}<span class="tag">${team[i][0]}</span></button>`
 }
 function startTake(n,focus){
@@ -243,11 +324,12 @@ function startTake(n,focus){
  elapsed=pause?2500:0
  line=-1
  const others=team.map((_,i)=>i).filter(i=>Math.floor(i/5)===n&&!pair.includes(i))
+ const runner=others.splice(counters[n]%others.length,1)[0]
  const background=others.map((i,k)=>{
   const x=[1,78,17][k]
   return `<button class="desk" id="p${i}" style="width:${k===2?15:20}%;left:${x}%;top:${k===2?14:32}%" onclick="meet(${i})"><span class="tag">${team[i][0]}</span>${desk(i)}</button>`
  }).join('')
- $('#stage').innerHTML=room(n)+`<div class="cam"><b>● REC</b> &nbsp; CAM 0${n+1} / ${rooms[n]}</div>`+background+pair.map(walker).join('')+'<div id="bubble" hidden></div>'
+ $('#stage').innerHTML=room(n)+`<div class="cam"><b>● REC</b> &nbsp; CAM 0${n+1} / ${rooms[n]}</div>`+background+courier(runner)+pair.map(walker).join('')+'<div id="bubble" hidden></div>'
  $('#count').textContent='Take '+(counters[n]+1)+' / '+choices.length
  draw()
 }
@@ -273,26 +355,20 @@ function draw(){
   }
  }
  $('#stage').classList.toggle('reaction',reaction)
+ route()
  pair.forEach((id,j)=>{
   const el=$('#p'+id), direction=j?-1:1
   const phase=elapsed/112+j*1.45
-  const stride=walking?Math.sin(phase):0
+  const strideAmount=walking?Math.sin(phase):0
   const talking=line>=0&&line<script.length&&line%2===j&&elapsed-enter-line*beat<Math.min(3650,script[line].length*62+400)
   el.style.left=(50-direction*(40-31*progress))+'%'
-  el.style.top=(32+progress*11-Math.abs(stride)*.9)+'%'
+  el.style.top=(32+progress*11-Math.abs(strideAmount)*.9)+'%'
   el.style.transform='translateX(-50%) scale('+(0.84+progress*.16)+')'
   el.querySelector('svg').style.transform='scaleX('+(direction*(elapsed>end+1250?-1:1))+')'
   el.classList.toggle('speaking',talking)
   el.classList.toggle('glance',reaction&&j===0)
-  el.querySelectorAll('.leg').forEach((leg,k)=>{
-   const swing=stride*(k?1:-1)
-   leg.setAttribute('transform','rotate('+swing*29+')')
-   leg.querySelector('.shin').setAttribute('transform','translate(0 42) rotate('+Math.max(0,swing*21)+')')
-  })
-  el.querySelectorAll('.arm').forEach((arm,k)=>{
-   const angle=(k?-1:1)*(10+stride*27+(talking&&k?45+17*Math.sin(elapsed/170):0))
-   arm.setAttribute('transform','rotate('+angle+')')
-  })
+  stride(el,strideAmount)
+  exchange(el,j,elapsed-enter,walking,talking,strideAmount)
  })
 }
 // One timeline for the room. Modal interviews and background tabs suspend the action.

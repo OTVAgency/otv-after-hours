@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OTV Agency • After Hours</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171521;color:#fff3dc;font:16px system-ui,sans-serif}main{max-width:1390px;margin:auto;padding:0 3vw 20px}header,footer,nav,.row{display:flex;align-items:center;gap:14px}header{padding:19px 0}header img{width:106px}h1{font:italic 900 clamp(22px,3vw,40px) Georgia;letter-spacing:-1px;border-left:1px solid #62586b;padding-left:18px;margin:0}button{cursor:pointer;font:inherit;font-weight:700;color:inherit;background:#322e42;border:1px solid #504960;border-radius:12px;padding:11px 17px}button:hover,button:focus-visible{color:#ffcd79;border-color:#ffcd79}button:focus-visible{outline:3px solid white}.push{margin-left:auto}.gold,.gold:hover{background:#ffca72;color:#291c26;border-color:#ffca72}.gold:hover{background:#ffe2ad}
+#view{overflow:auto;border-radius:20px;background:#43364d;scrollbar-width:thin}#stage{position:relative;min-width:780px;aspect-ratio:1200/560;overflow:hidden;isolation:isolate}svg{display:block;width:100%;overflow:visible}#stage>svg{position:absolute;inset:0}
+.desk{position:absolute;padding:0;border:0;background:none;color:#fff4da;transition:transform .2s}.desk:hover,.desk:focus-visible{transform:translateY(-6px);z-index:5}.tag{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);border:2px solid #302234;background:#fff1ce;color:#2e2232;padding:4px 13px;border-radius:30px;font-size:clamp(13px,1.2vw,18px);white-space:nowrap;box-shadow:0 3px #302234}.desk:hover .tag{background:#ffc565}
+.cam,small{font:700 13px monospace;letter-spacing:1.5px;text-transform:uppercase}.cam{position:absolute;top:4%;left:2%;background:#211b2fee;padding:9px 14px;border-radius:8px}.cam b{color:#ff796a}nav{justify-content:center;padding:16px 0;border-bottom:1px solid #40394c;overflow:auto}nav button{white-space:nowrap;background:transparent;border-color:transparent;color:#beb5ce}nav button[aria-pressed=true]{color:#ffd281;background:#403444}footer{padding:18px 0}small{color:#ffc675}h2{margin:5px 0;font-size:clamp(21px,2vw,30px)}p{line-height:1.5;color:#d5cde0;margin:6px 0}.eyes{animation:blink 5s infinite;transform-origin:center;transform-box:fill-box}.head{animation:nod 4s ease-in-out infinite;transform-origin:0 0}.desk:nth-child(even) .head,.desk:nth-child(even) .eyes{animation-delay:-2s}.desk:hover .eyes{animation:none}.desk:hover .head{animation:none;transform:rotate(5deg)}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}@keyframes nod{50%{transform:translateY(3px) rotate(-3deg)}}
+dialog{width:min(620px,94vw);background:#272236;color:inherit;border:1px solid #776580;border-radius:22px;padding:23px}dialog::backdrop{background:#100c1dcc;backdrop-filter:blur(5px)}#close{position:absolute;right:14px;top:14px;border-radius:50%;padding:6px 12px;z-index:2}.shot{background:repeating-linear-gradient(#b47267 0 14px,#915367 15px 18px);overflow:hidden;border-radius:14px;margin-bottom:15px}.shot svg{max-height:31vh}.quote{font:italic bold 24px/1.32 Georgia;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap}.list{display:grid;grid-template-columns:1fr 1fr;gap:6px}.list button{text-align:left;font-size:14px}.list span{display:block;color:#c9c1db;font-weight:400}h3{color:#ffca72;margin-bottom:8px}
+.hint{display:none}@media(max-width:830px){.cam{display:none}.hint{display:block;text-align:center;font-size:13px;padding-top:10px;color:#ffcf84}nav{flex-wrap:wrap;justify-content:center!important;padding:9px 0}nav button{font-size:13px;padding:7px}nav{justify-content:start;gap:4px}button{font-size:14px;padding:10px}header{gap:8px}header img{width:74px}h1{padding-left:10px}footer{flex-wrap:wrap}footer button{width:100%}main{padding:0 12px}.list{grid-template-columns:1fr}p{font-size:14px}.quote{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><style>.avatar{float:left;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;margin-right:10px;background:#ca846a}
+.shot img{display:block;margin:auto;height:31vh}
+#stage{container-type:inline-size}
+.walker{position:absolute;width:14.6%;padding:0;background:transparent;border:0;z-index:6}
+.walker .tag{bottom:-8%;font-size:clamp(12px,1.32cqw,18px)}
+.desk .tag{font-size:clamp(11px,1.13cqw,16px)}
+.walker:hover .tag,.speaking .tag{background:#ffcb74}
+.lip{display:none}
+.speaking .lip{display:block;animation:talk .22s infinite alternate;transform-origin:center;transform-box:fill-box}
+.walker .eyes{transform:translateX(3px);animation:none}
+.glance .eyes{transform:translateX(-2px)}
+.glance .head{animation:none;transform:rotate(-9deg)}
+.reaction .glance svg{filter:drop-shadow(0 0 7px #ffdd91)}
+.paused *{animation-play-state:paused!important}
+@keyframes talk{to{transform:scaleY(.3)}}
+#bubble{position:absolute;bottom:57%;width:37%;left:31.5%;border:3px solid #302337;border-radius:22px;padding:1cqw 1.7cqw;background:#fff6de;color:#302337;box-shadow:0 5px #302337;font:bold 2cqw/1.17 system-ui;z-index:7;pointer-events:none}
+#bubble strong{display:block;font:800 1.5cqw/1.4 system-ui;color:#9d402c}
+#bubble:after{content:'';position:absolute;bottom:-1.2cqw;left:22%;width:2cqw;height:2cqw;transform:rotate(45deg);background:#fff6de;border:solid #302337;border-width:0 3px 3px 0}
+#bubble.right:after{left:72%}
+.controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.controls button{font-size:14px;padding:7px 12px}
+#count{color:#ffc675;font:bold 13px monospace}
+@media(max-width:600px){.controls{gap:5px;flex-wrap:wrap}.controls button{font-size:13px;padding:7px}#count{font-size:11px}#stage{min-width:740px}}
+</style>
+<main><header><strong>OTV Agency</strong><h1>After Hours</h1><button class="push" id="cast">Cast · 23</button></header>
+<div id="view"><div id="stage"></div></div>
+<div class="hint">← Swipe to explore the office →</div><div class="controls"><span id="count"></span><button id="pause">Pause</button><button id="audio">Voices off</button><button id="skip">Next take →</button></div><nav aria-label="Office rooms"></nav>
+<footer><div><small>Season 01 &nbsp; / &nbsp; Episode 01</small><h2>Who Approved FINAL_final_v7?</h2><p>Tap a teammate for a confessional. All scenes are fictional.</p></div><button class="gold push" id="play">▶ &nbsp; Play episode</button></footer></main>
+<dialog><button id="close" aria-label="Close">✕</button><div id="panel"></div></dialog>
+<script>// Each room lists the two rear desks first. All interview lines are fictional.
+const rooms=['Front Office','Creative Studio','Client Services','The Lab','Operations']
+const team=[
+['Dotty Parton','Executive assistant','I blocked off an hour for Cory to catch up. He used it to schedule a meeting about getting an hour back.'],
+['Verge','Chief of staff','There’s a chain of command. And then there’s whoever Cory saw in the hallway.'],
+['Vera','Receptionist','When somebody says “I know Cory,” I put them on hold. When they say “Big Cory,” I go get him.'],
+['Cory Crawford','Founder & creative director','I said we needed more eyes on the project. Now there’s a camera crew in my office.'],
+['ChatGPT','Strategy','He asked for my honest opinion. I gave him three, with a comparison table.'],
+['Frame','Thumbnail specialist','That face you made when you saw the deadline? Hold that. Perfect.'],
+['Quill','Copywriter','My favorite six-word horror story? “My cousin writes a little too.”'],
+['Ingrid','Social media manager','I posted a poll asking when we should post. Nobody saw it. Wrong time.'],
+['Pixel','Creative production','I moved the logo two pixels to the left. Now it feels more like a family business.'],
+['Wookie','Personal agent & content operations','Cory sent a voice note labeled “quick idea.” I packed a lunch.'],
+['Measure','Account project manager','I’m counting this interview as a deliverable. Could you clap the little board again?'],
+['Gauge','Audience research','Four out of five people here love the new logo. The fifth person made the old one.'],
+['Atlas','Client operations','I can tell how a project is going by the number of vowels in “heyyyy.”'],
+['Nova','Sales pipeline','That’s a warm lead. They liked a post from 2019. They had to scroll.'],
+['Scout','Trend research','I spotted this trend three weeks ago. We have a meeting to discuss it next month.'],
+['dr eggbot','Agent builder','I built an assistant to help me manage my assistants. It just requested an assistant.'],
+['Pit Boss','Team auditor','I only have read access. You’d be surprised how nervous that makes people.'],
+['Codex','Engineering & production systems','I fixed the bug during the meeting. We still had forty minutes left, so I let them finish.'],
+['Forge','Web development','The button works on my machine. So technically, we could just mail them my machine.'],
+['Gmail Bot','Inbox triage','I flagged the urgent email. It’s a coupon. It does expire tonight.'],
+['Click Up Ticket Triager','Ticket intake','There are nine urgent tickets. Eight are reminders about the first one.'],
+['Ledger','Finance & administration','Somebody tried to expense a fog machine as cloud storage.'],
+['Stock','Creator store','We sold out of the limited edition. Next time I’m ordering both sizes.']
+]
+const $=s=>document.querySelector(s)
+const dialog=$('dialog'), panel=$('#panel')
+const ink='#302337', wood='#c37b55', honey='#ffca79'
+const rect=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`
+const oval=(x,y,w,h,c)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${h}" fill="${c}"/>`
+const path=(d,c='none')=>`<path d="${d}" fill="${c}"/>`
+const group=(x,y,s,body)=>`<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`
+const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
+const svg=(box,body)=>`<svg aria-hidden="true" viewBox="${box}" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`
+// Local coordinates put the head at (0,0) for both the wide shot and close-ups.
+const portraits={}
+const skinTone=i=>({1:'#a45c35',8:'#85462c',12:'#cd8a5d',13:'#f6bd97',21:'#c9895e'})[i]||['#c47c51','#925032','#824128','#a45635','#ffbb89','#7d4439','#f8af74'][i%7]
+function actor(i){
+ const skin=skinTone(i)
+ const hair=({1:ink,8:ink,12:ink,13:ink,21:"#777174"})[i]||[ink,'#452938','#301f32','#302236','#784237','#e5a354','#442739'][i%7]
+ const shirt=({1:"#ffefd8",3:"#39302c",8:"#fce5c5",12:"#8f9777",13:"#353732",21:"#303b36"})[i]||['#e56d79','#558593','#eda440','#23646d','#8973c9','#429a89','#f16f49','#5595c2'][i%8]
+ const long=[0,1,2,7,13,14].includes(i), beard=[3,9,12,16,18,21,22].includes(i)
+ const curls= i%4===2||i===8
+ const specs=[0,3,5,8,10,11,15,17].includes(i)
+ const back=i===1?rect(-54,-39,108,102,hair,42)+repeat(10,j=>oval(j%2?44:-44,-19+Math.floor(j/2)*17,14,18,hair)):long?rect(-53,-45,106,121,hair,42)+oval(15,-50,32,27,hair):''
+ const top=i===1?path('M-45 18 Q-69 -42 -13 -54 Q37 -72 47 -12 Q21 -22 13 -41 Q-23 -29 -45 18Z',hair):curls?repeat(7,j=>oval(-43+j*14,-29-Math.sin(j*.51)*20,16,17,hair)):
+ i===3?oval(4,-60,25,18,hair)+repeat(5,j=>oval(-14+j*9,-65-Math.sin(j)*5,7,12,'#34252b'))+path('M-42 -5Q-56 -55 0 -51Q48 -52 43 -6L32 -26Q-5 -40 -33 -25Z',hair):
+ i%4===1?path('M-42 -2 Q-64 -65 -13 -53 Q5 -70 43 -58 L35 -51 L56 -49 Q50 -21 21 -24 Q-19 -35 -36 -18Z',hair):
+ path('M-43 2 Q-64 -46 -16 -53 Q38 -67 46 -14 Q24 -15 14 -34 Q1 -14 -33 -13Z',hair)
+ const eyes=repeat(2,j=>group(j?18:-18,0,1,
+ path(j?'M-10 -10Q0 -16 10 -10':'M-10 -12Q0 -13 10 -9')+
+ `<g class="eyes">${oval(0,2,10,11,'#fff6d9')+oval(i%2?3:-3,3,3,5,ink)}</g>`+
+ (specs?rect(-15,-12,30,28,'none',9):'')))
+ return back+path('M-72 128L-66 85Q-62 56 -19 51L19 51Q62 56 66 85L72 128Z',shirt)+
+ rect(-17,31,34,37,skin,12)+path('M-19 51L0 68L-21 81L-33 55ZM19 51L0 68L21 81L33 55Z','#ffe8be')+
+ (i===1?path('M-22 50L0 115L22 50L0 66Z','#193736')+oval(0,78,5,5,honey):i%3===1?path('M0 68L10 78L5 86L12 121H-12L-5 86L-10 78Z',ink):'')+
+ path('M-45 90L-42 113M45 90L42 113')+
+ (i===3?repeat(13,j=>oval(-34+j*5.7,68+Math.sin(j*Math.PI/12)*34,4,4,'#ac6835')):'')+
+ ( '<g class="head">'+oval(-42,11,10,13,skin)+oval(42,11,10,13,skin)+rect(-43,-44,86,96,skin,37)+top+
+ (beard?path('M-42 10Q-29 33 0 22Q29 33 42 10Q44 55 0 57Q-44 55 -42 10Z',hair):'')+
+ eyes+(specs?path('M-3 0H3'):'')+path('M0 6L-5 17L3 18')+
+ (i%3===0?path('M-13 29 Q0 33 15 26Q3 46 -13 29Z','#fff4dd'):`<g stroke="${beard?honey:ink}">${path(i%3===1?'M-9 31L10 30':'M-10 30Q4 37 13 27')}</g>`)+
+ (i%5===2?path('M-49 8Q-58 -68 0 -68Q57 -68 49 8')+rect(-56,-5,16,32,shirt,8)+rect(40,-5,16,32,shirt,8):'')+'<g class="lip">'+oval(0,32,11,6,ink)+oval(0,35,6,2,'#fd9886')+'</g></g>')
+}
+function plant(){
+ return repeat(7,j=>`<g transform="rotate(${j*24-72})">${path('M0 0Q-37 -44 0 -87Q30 -52 0 0Z',j%2?'#348578':'#6cb687')+path('M0 0V-54')}</g>`)+path('M-36 0H36L25 59H-25Z',wood)+rect(-40,-6,80,15,'#ffd295',4)
+}
+function desk(i,empty=false){
+ return svg('-155 -85 310 302',oval(0,199,144,13,'#21193366').replace('<ellipse','<ellipse stroke="none"')+
+ rect(-61,-13,122,155,'#463b52',29)+(empty?"":actor(i))+
+ rect(-134,129,268,66,wood,4)+rect(-125,137,250,50,'#a95c48',3)+
+ path('M-134 109H134L150 131H-150Z','#ffd099')+rect(-150,131,300,10,'#ee995e',3)+
+ (empty?"":oval(-29,117,22,9,skinTone(i))+oval(32,117,22,9,skinTone(i)))+
+ group(i%2?-83:83,118,1,rect(-18,-21,36,22,ink,3)+rect(-57,-75,114,65,'#4d4863',7)+rect(-52,-69,104,53,'#5c5772',4)+path('M-12 -49L0 -35L12 -49L0 -44Z',honey))+
+ group(i%2?92:-92,90,1,i%3?oval(16,14,10,10,'#ffdfaa')+rect(-16,0,32,31,'#fff2d4',5)+oval(0,1,16,4,'#633d35')+path('M-6 -10q-6 -6 0 -12M5 -9q-6 -7 0 -14'):group(0,9,.35,plant())))
+}
+const walls=['#477e80','#ac5366','#487592','#716098','#528577']
+// Sunset, windows, slatted blinds and office props behind the cast.
+function room(n){
+ const windowScene=sunny=>rect(-8,-8,304,208,'#f8c591')+rect(0,0,288,192,'url(#sky)')+
+ (sunny?oval(202,89,40,40,'#ffe5a1'):'')+path('M0 127L47 98L94 131L172 90L235 132L288 104V192H0Z','#af718a')+
+ repeat(9,j=>group(j*32,119+(j*23%43),1,rect(0,0,32,73-(j*23%43),'#534361')+rect(7,10,7,8,honey)+rect(20,10,6,8,honey)))+
+ rect(138,0,12,192,wood)+repeat(5,j=>rect(-6,j*11-2,300,7,'#ffe0ab',2))+rect(-14,192,316,13,wood)
+ const board=rect(0,0,204,133,wood,5)+rect(8,8,188,117,'#ffebc7')+
+ repeat(6,j=>group(20+j%3*55,20+Math.floor(j/3)*49,1,rect(0,0,40,32,[honey,'#fa8981','#8bcab7'][(j+n)%3])+path('M8 10H31M8 18H22')) )
+ return svg('0 0 1200 560',`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8268ab"/><stop offset=".6" stop-color="#ff956b"/><stop offset="1" stop-color="#ffd284"/></linearGradient></defs>`+
+ rect(-5,-5,1210,375,'#f3b681')+rect(0,237,1200,134,'#b86b55')+repeat(31,j=>path(`M${j*40} 238v130`))+
+ rect(0,232,1200,12,wood)+rect(0,352,1200,215,'#82617a')+
+ '<g stroke="#664b66">'+repeat(16,j=>path(`M${j*90-60} 352l${(j-7)*28} 210`))+repeat(5,j=>path(`M0 ${367+j*25+j*j*6}h1200`))+'</g>'+
+ rect(0,340,1200,16,'#613c46')+group(44,36,1,windowScene(false))+group(868,36,1,windowScene(true))+
+ rect(370,-5,460,347,walls[n])+rect(370,320,460,21,'#383048')+
+ group(387,145,.78,board)+group(658,145,.78,board)+
+ rect(459,17,282,112,'#232838',10)+
+ '<text x="600" y="84" fill="#fff1cd" stroke="none" text-anchor="middle" font-family="Georgia" font-size="38" font-weight="bold">OTV Agency</text>'+
+ group(600,236,.8,plant())+group(43,293,1.1,plant())+group(1158,293,1.1,plant())+
+ repeat(2,j=>group(j?844:356,0,1,path('M0 0V66')+oval(0,91,20,19,honey)+path('M-39 90Q-32 55 0 55Q32 55 39 90Z','#31304a'))))
+}
+let current=0
+function showRoom(n,focus){
+ current=n
+ startTake(n,focus)
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',n===j))
+ const view=$('#view')
+ view.scrollLeft=(view.scrollWidth-view.clientWidth)/2
+ if(focus!==undefined) $('#p'+focus).scrollIntoView({block:'nearest',inline:'center'})
+}
+function openPanel(html){
+ silence()
+ panel.innerHTML=html
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+ $('#close').focus({preventScroll:true})
+}
+function directory(){
+ openPanel('<small>Cast directory</small><h2>Cory & 22 AI teammates</h2>'+rooms.map((r,n)=>`<h3>${r}</h3><div class="list">`+team.slice(n*5,n*5+5).map(([name,role],j)=>`<button onclick="meet(${n*5+j})">${name}<span>${role}</span></button>`).join('')+'</div>').join(''))
+}
+function shot(i,line,label){
+ const [name,role]=team[i]
+ return `<div class="shot">${svg('-165 -89 330 201',group(0,4,1,actor(i)))}</div><small>${label} · ${rooms[Math.floor(i/5)]}</small><h2>${name}</h2><p>${role}</p><div class="quote">“${line}”</div>`
+}
+function meet(i){
+ showRoom(Math.floor(i/5),i)
+ openPanel(shot(i,team[i][2],'Confessional')+`<div class="actions"><button onclick="directory()">Cast</button><button onclick="dialog.close()">Back to office</button><button class="gold push" onclick="meet(${(i+1)%team.length})">Next interview →</button></div>`)
+}
+// Episode decisions change only this local scene. No production tools are connected.
+const scenes=[
+ [2,'A client just called to thank us for the new commercial. We haven’t sent the new commercial. Who do I put on the phone?',['Get Pixel',1],['Ask Cory',2]],
+ [8,'Seven exports. Six say FINAL. One says NEVER SEND. Guess which one has the most views.',['Check the views',3],['Watch the cut',4]],
+ [3,'Did they mention the music? Because if it’s me humming the bass line, that was a reference track.',['Find the audio',4],['Ask who shared it',5]],
+ [11,'All 43 plays came from this office. Forty-two were Pixel checking the fade. The last one came from reception.',['Go to reception',5],['Tell Cory',6]],
+ [5,'It’s thirty seconds of Cory humming over a still photo of a sandwich. Honestly, the pacing is incredible.',['Pitch the sandwich',7],['Trace the call',5]],
+ [2,'They were thanking us for last year’s commercial. I tried to tell you, but the camera guy said to let it breathe.',['Cut to credits',8],['Keep filming',6]],
+ [3,'We spent an hour investigating a video nobody sent. Put it on the timesheet as quality control.'],
+ [7,'The sandwich tested better than our entire campaign. It has representation now. We book it through Nova.'],
+ [1,'Good news. Nobody sent the wrong file. Bad news. We just held a meeting that could have been the rest of a phone call.']
+]
+function scene(k){
+ const [i,line,...choices]=scenes[k]
+ showRoom(Math.floor(i/5),i)
+ openPanel(shot(i,line,choices.length?'Episode 01':'End credits')+'<div class="actions">'+(choices.length?choices.map(([text,next])=>`<button class="gold" onclick="scene(${next})">${text}</button>`).join(''):'<button onclick="scene(0)">Play again</button><button class="gold" onclick="dialog.close()">Explore the office</button>')+'</div>')
+}
+$('nav').innerHTML=rooms.map((r,n)=>`<button onclick="showRoom(${n})">${r}</button>`).join('')
+$('#cast').onclick=directory
+$('#play').onclick=()=>scene(0)
+$('#close').onclick=()=>dialog.close()
+
+// Each row pairs cast IDs with alternating lines. The silent beat at the end is intentional.
+const takes=[
+[
+[3,1,'Verge, why is there a camera in here?','You asked for more behind-the-scenes content.','I meant the work.','We’ve been waiting for you to start.'],
+[0,4,'Can you shorten this email to one sentence?','Done.','Why is it still three pages?','You didn’t say anything about commas.'],
+[2,3,'Your two o’clock is here.','Tell them I’m in a meeting.','They can see you.','Then why are we whispering?'],
+[1,0,'I gave Cory a day off.','How’s he taking it?','He’s in the parking lot.','I’ll close the blinds.']
+],[
+[8,5,'Can we do one where he looks surprised?','Show him the invoice.','That’s mean.','I already got the shot.'],
+[7,9,'You got the whole event on camera?','Every second.','Why is it all your face?','It was a very moving event.'],
+[6,8,'The logo needs room to breathe.','I gave it the whole page.','And the headline?','Holding its breath.']
+],[
+[12,13,'You sold them a full rebrand by Friday?','I said we’d circle back Friday.','They’re ordering a sign.','I really need to stop nodding on calls.'],
+[10,11,'How many people finished the survey?','One.','Can we call that a focus group?','You can call him. He’s at lunch.'],
+[14,12,'I found a gap in the market.','What is it?','Nobody posts at 4 a.m.','I’d like to keep it that way.']
+],[
+[17,18,'I finally got the site to load in a second.','What did you change?','I took out the video.','We’re a video agency.'],
+[15,16,'I built a bot to find redundant jobs.','What did it find?','It deleted itself.','Promote it.'],
+[19,17,'I found 400 emails marked “quick question.”','Can you put those in a folder?','I did.','Why is the folder called December?']
+],[
+[21,22,'Why did we buy 80 black hoodies?','Staff uniforms.','We have one human employee.','He likes a loose fit.'],
+[20,21,'I need a budget for team building.','How much?','Twelve dollars.','Is that a pizza or a domain name?'],
+[22,20,'I’ve got a ticket about a missing order.','What’s the tracking number?','It says “Ask Cory.”','That’s our shipping department.']
+]]
+const counters=rooms.map(()=>0)
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+let pause=reduce, sound=false, elapsed=0, line=-1, pair, script, previous=0
+const synth=window.speechSynthesis
+function silence(){if(sound&&synth)synth.cancel()}
+function speak(){
+ if(!sound||!synth||pause||line<0||line>=script.length)return
+ silence()
+ const voice=new SpeechSynthesisUtterance(script[line])
+ const voices=synth.getVoices().filter(v=>v.lang.startsWith('en')&&v.localService)
+ if(voices.length)voice.voice=voices[(line%2)%voices.length]
+ voice.pitch=line%2?1.12:.88
+ voice.rate=1.04
+ synth.speak(voice)
+}
+// Legs rotate from the hip. The lower leg bends on the return stroke.
+function walker(i,side){
+ const leg=x=>group(x,121,1,'<g class="leg">'+rect(-14,-3,28,55,'#434059',8)+'<g class="shin" transform="translate(0 42)">'+rect(-13,-8,26,48,'#434059',7)+rect(-15,31,42,17,ink,7)+rect(-15,44,42,6,'#ffe5bc',2)+'</g></g>')
+ const arm=x=>group(x,76,1,'<g class="arm">'+rect(-12,0,24,57,i===1?'#ffefd8':i===3?'#39302c':'#483e50',12)+oval(0,54,12,13,skinTone(i))+'</g>')
+ const art=svg('-100 -90 200 322',oval(0,214,73,10,'#291c3866')+'<g class="body">'+leg(-22)+leg(22)+actor(i)+arm(-55)+arm(55)+'</g>')
+ return `<button class="walker" id="p${i}" onclick="meet(${i})" aria-label="${team[i][0]}">${art}<span class="tag">${team[i][0]}</span></button>`
+}
+function startTake(n,focus){
+ silence()
+ const choices=takes[n]
+ if(focus!==undefined)counters[n]=choices.findIndex(t=>t.slice(0,2).includes(focus))
+ const take=choices[counters[n]]
+ pair=take.slice(0,2)
+ script=take.slice(2)
+ elapsed=pause?2500:0
+ line=-1
+ const others=team.map((_,i)=>i).filter(i=>Math.floor(i/5)===n&&!pair.includes(i))
+ const background=others.map((i,k)=>{
+  const x=[1,78,17][k]
+  return `<button class="desk" id="p${i}" style="width:${k===2?15:20}%;left:${x}%;top:${k===2?14:32}%" onclick="meet(${i})"><span class="tag">${team[i][0]}</span>${desk(i)}</button>`
+ }).join('')
+ $('#stage').innerHTML=room(n)+`<div class="cam"><b>● REC</b> &nbsp; CAM 0${n+1} / ${rooms[n]}</div>`+background+pair.map(walker).join('')+'<div id="bubble" hidden></div>'
+ $('#count').textContent='Take '+(counters[n]+1)+' / '+choices.length
+ draw()
+}
+function nextTake(){
+ counters[current]=(counters[current]+1)%takes[current].length
+ showRoom(current)
+}
+function draw(){
+ const beat=4100, enter=2200, end=enter+script.length*beat
+ if(elapsed>end+3450){nextTake();return}
+ const step=Math.floor((elapsed-enter)/beat)
+ const reaction=elapsed>=end&&elapsed<end+1250
+ const progress=reduce?1:Math.max(0,Math.min(1,elapsed/enter,(end+3450-elapsed)/2200))
+ const walking=progress<1
+ if(step!==line){
+  line=step
+  const bubble=$('#bubble')
+  bubble.hidden=line<0||line>=script.length
+  if(!bubble.hidden){
+   bubble.className=line%2?'right':''
+   bubble.innerHTML='<strong>'+team[pair[line%2]][0]+'</strong>'+script[line]
+   speak()
+  }
+ }
+ $('#stage').classList.toggle('reaction',reaction)
+ pair.forEach((id,j)=>{
+  const el=$('#p'+id), direction=j?-1:1
+  const phase=elapsed/112+j*1.45
+  const stride=walking?Math.sin(phase):0
+  const talking=line>=0&&line<script.length&&line%2===j&&elapsed-enter-line*beat<Math.min(3650,script[line].length*62+400)
+  el.style.left=(50-direction*(40-31*progress))+'%'
+  el.style.top=(32+progress*11-Math.abs(stride)*.9)+'%'
+  el.style.transform='translateX(-50%) scale('+(0.84+progress*.16)+')'
+  el.querySelector('svg').style.transform='scaleX('+(direction*(elapsed>end+1250?-1:1))+')'
+  el.classList.toggle('speaking',talking)
+  el.classList.toggle('glance',reaction&&j===0)
+  el.querySelectorAll('.leg').forEach((leg,k)=>{
+   const swing=stride*(k?1:-1)
+   leg.setAttribute('transform','rotate('+swing*29+')')
+   leg.querySelector('.shin').setAttribute('transform','translate(0 42) rotate('+Math.max(0,swing*21)+')')
+  })
+  el.querySelectorAll('.arm').forEach((arm,k)=>{
+   const angle=(k?-1:1)*(10+stride*27+(talking&&k?45+17*Math.sin(elapsed/170):0))
+   arm.setAttribute('transform','rotate('+angle+')')
+  })
+ })
+}
+// One timeline for the room. Modal interviews and background tabs suspend the action.
+function frame(now){
+ if(!pause&&!dialog.open&&!document.hidden){
+  elapsed+=Math.min(70,now-previous)
+  draw()
+ }
+ previous=now
+ requestAnimationFrame(frame)
+}
+function setPause(value){
+ pause=value
+ $('#pause').textContent=pause?'▶ Resume':'Ⅱ Pause'
+ $('#stage').classList.toggle('paused',pause)
+ if(pause)silence()
+}
+$('#pause').onclick=()=>setPause(!pause)
+$('#skip').onclick=nextTake
+$('#audio').hidden=!synth
+$('#audio').onclick=()=>{
+ silence()
+ sound=!sound
+ $('#audio').textContent=sound?'Voices on':'Voices off'
+ if(sound)speak()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
+setPause(pause)
+showRoom(0)
+requestAnimationFrame(frame)
+</script></html>

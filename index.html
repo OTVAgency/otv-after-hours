@@ -25,22 +25,49 @@ dialog{width:min(620px,94vw);background:#272236;color:inherit;border:1px solid #
 .reaction .glance svg{filter:drop-shadow(0 0 7px #ffdd91)}
 .paused *{animation-play-state:paused!important}
 @keyframes talk{to{transform:scaleY(.3)}}
-#bubble{position:absolute;bottom:57%;width:37%;left:31.5%;border:3px solid #302337;border-radius:22px;padding:1cqw 1.7cqw;background:#fff6de;color:#302337;box-shadow:0 5px #302337;font:bold 2cqw/1.17 system-ui;z-index:7;pointer-events:none}
-#bubble strong{display:block;font:800 1.5cqw/1.4 system-ui;color:#9d402c}
-#bubble:after{content:'';position:absolute;bottom:-1.2cqw;left:22%;width:2cqw;height:2cqw;transform:rotate(45deg);background:#fff6de;border:solid #302337;border-width:0 3px 3px 0}
-#bubble.right:after{left:72%}
-.controls{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
-.controls button{font-size:14px;padding:7px 12px}
-#count{color:#ffc675;font:bold 13px monospace}
-@media(max-width:600px){.controls{gap:5px;flex-wrap:wrap}.controls button{font-size:13px;padding:7px}#count{font-size:11px}#stage{min-width:740px}}
-.courier{width:10%;z-index:4}
-.courier .tag{font-size:12px;bottom:-10%;padding:2px 7px}
-.courier .item{display:none}
-.walker.glance .eyes{transform:translateX(-3px)}
+main{max-width:1660px;padding:0 1.8vw 20px}
+header{padding:10px 0}
+.bar,#follow{display:flex;align-items:center;gap:8px;padding:7px 0 12px}
+.bar button,#release{padding:7px 13px;font-size:14px}
+.bar button:disabled{opacity:.45}
+#count{color:#ffd38c;font-weight:700;font-size:14px}
+#view{width:100%;max-height:max(68vh,calc(68vw));overscroll-behavior:contain}
+#stage{min-width:0;aspect-ratio:1550/1100}
+#stage .desk{width:9.5%;margin-left:-4.75%;transition:none;z-index:1}
+#stage .desk.empty .seated,#stage .desk.empty .hands{display:none}
+#stage .empty .tag{opacity:.55}
+#stage .tag{padding:.05cqw .5cqw;font-size:1.08cqw;bottom:7%;border-width:.13cqw;box-shadow:0 .14cqw #302234}
+#stage .walker{width:5.1%;margin-left:-2.55%;z-index:3}
+#stage .walker:hover{filter:drop-shadow(0 0 4px gold)}
+#stage .head{animation-delay:var(--delay,0s)}
+.hands{animation:type .7s infinite alternate;animation-delay:var(--delay)}
+@keyframes type{to{transform:translateY(-6px)}}
+.chat{position:absolute;z-index:5;background:#fff4d9;color:#302337;border:.18cqw solid #382638;padding:.36cqw .78cqw;transform:translate(-50%,-100%);font-size:1.27cqw;line-height:1.12;letter-spacing:-.02em;text-align:left;width:28%;border-radius:1cqw;box-shadow:0 .24cqw #382638}
+.chat b{color:#834637;margin-right:.25em}
+.chat:hover,.chat[aria-pressed=true]{background:var(--accent);color:#241c2c;outline:.18cqw solid white}
+.chat:after{content:'';position:absolute;left:var(--tip);bottom:-.6cqw;width:.96cqw;height:.96cqw;transform:translateX(-50%) rotate(45deg);background:inherit;border:solid #382638;border-width:0 .18cqw .18cqw 0}
+#follow{padding:12px 0;border-bottom:1px solid #40394c}
+#caption{flex:1;line-height:1.4}
+#release{flex:none}
+@media(max-width:750px){
+ .bar{gap:4px;flex-wrap:wrap}.bar button,#release{padding:7px 9px;font-size:12px}
+ #count{font-size:11px;width:100%}
+ #view{max-height:60vh;border-radius:10px}
+ #caption{font-size:14px}
+ header strong{font-size:13px}
+}
+.walker .eyes{transform:translateX(var(--gaze,1px))}
+#view{max-height:calc(100dvh - 145px);width:min(100%,calc((100dvh - 145px)*1.409));margin:auto}
+.bar,header,#follow,footer{max-width:calc((100dvh - 145px)*1.409);margin:auto}
+@media(max-width:750px),(max-height:615px){
+ #view{width:100%;max-height:62vh}
+ .bar,header,#follow,footer{max-width:none}
+}
 </style>
 <main><header><strong>OTV Agency</strong><h1>After Hours</h1><button class="push" id="cast">Cast · 23</button></header>
-<div id="view"><div id="stage"></div></div>
-<div class="hint">← Swipe to explore the office →</div><div class="controls"><span id="count"></span><button id="pause">Pause</button><button id="audio">Voices off</button><button id="skip">Next take →</button></div><nav aria-label="Office rooms"></nav>
+<div class="bar"><span id="count"></span><button id="pause">Pause</button><button id="audio">Voices off</button><button id="minus" class="push" aria-label="Zoom out">−</button><button id="fit">Fit floor</button><button id="plus" aria-label="Zoom in">+</button></div>
+<div id="view" tabindex="0" aria-label="Office floor"><div id="stage"></div></div>
+<div id="follow"><span id="caption">Select a conversation to follow it. Tap a teammate for an interview.</span><button id="release" hidden>Stop following</button></div>
 <footer><div><small>Season 01 &nbsp; / &nbsp; Episode 01</small><h2>Who Approved FINAL_final_v7?</h2><p>Tap a teammate for a confessional. All scenes are fictional.</p></div><button class="gold push" id="play">▶ &nbsp; Play episode</button></footer></main>
 <dialog><button id="close" aria-label="Close">✕</button><div id="panel"></div></dialog>
 <script>// The same drawn body, wardrobe and facial features are used in every shot.
@@ -146,42 +173,12 @@ function plant(){
 }
 function desk(i,empty=false){
  return svg('-155 -85 310 302',oval(0,199,144,13,'#21193366').replace('<ellipse','<ellipse stroke="none"')+
- rect(-61,-13,122,155,'#463b52',29)+(empty?"":actor(i))+
+ rect(-61,-13,122,155,'#463b52',29)+(empty?'':'<g class="seated">'+actor(i)+'</g>')+
  rect(-134,129,268,66,wood,4)+rect(-125,137,250,50,'#a95c48',3)+
  path('M-134 109H134L150 131H-150Z','#ffd099')+rect(-150,131,300,10,'#ee995e',3)+
- (empty?"":oval(-29,117,22,9,skinTone(i))+oval(32,117,22,9,skinTone(i)))+
+ (empty?'':'<g class="hands">'+oval(-29,117,22,9,skinTone(i))+oval(32,117,22,9,skinTone(i))+'</g>')+
  group(i%2?-83:83,118,1,rect(-18,-21,36,22,ink,3)+rect(-57,-75,114,65,'#4d4863',7)+rect(-52,-69,104,53,'#5c5772',4)+path('M-12 -49L0 -35L12 -49L0 -44Z',honey))+
  group(i%2?92:-92,90,1,i%3?oval(16,14,10,10,'#ffdfaa')+rect(-16,0,32,31,'#fff2d4',5)+oval(0,1,16,4,'#633d35')+path('M-6 -10q-6 -6 0 -12M5 -9q-6 -7 0 -14'):group(0,9,.35,plant())))
-}
-const walls=['#477e80','#ac5366','#487592','#716098','#528577']
-// Sunset, windows, slatted blinds and office props behind the cast.
-function room(n){
- const windowScene=sunny=>rect(-8,-8,304,208,'#f8c591')+rect(0,0,288,192,'url(#sky)')+
- (sunny?oval(202,89,40,40,'#ffe5a1'):'')+path('M0 127L47 98L94 131L172 90L235 132L288 104V192H0Z','#af718a')+
- repeat(9,j=>group(j*32,119+(j*23%43),1,rect(0,0,32,73-(j*23%43),'#534361')+rect(7,10,7,8,honey)+rect(20,10,6,8,honey)))+
- rect(138,0,12,192,wood)+repeat(5,j=>rect(-6,j*11-2,300,7,'#ffe0ab',2))+rect(-14,192,316,13,wood)
- const board=rect(0,0,204,133,wood,5)+rect(8,8,188,117,'#ffebc7')+
- repeat(6,j=>group(20+j%3*55,20+Math.floor(j/3)*49,1,rect(0,0,40,32,[honey,'#fa8981','#8bcab7'][(j+n)%3])+path('M8 10H31M8 18H22')) )
- return svg('0 0 1200 560',`<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8268ab"/><stop offset=".6" stop-color="#ff956b"/><stop offset="1" stop-color="#ffd284"/></linearGradient></defs>`+
- rect(-5,-5,1210,375,'#f3b681')+rect(0,237,1200,134,'#b86b55')+repeat(31,j=>path(`M${j*40} 238v130`))+
- rect(0,232,1200,12,wood)+rect(0,352,1200,215,'#82617a')+
- '<g stroke="#664b66">'+repeat(16,j=>path(`M${j*90-60} 352l${(j-7)*28} 210`))+repeat(5,j=>path(`M0 ${367+j*25+j*j*6}h1200`))+'</g>'+
- rect(0,340,1200,16,'#613c46')+group(44,36,1,windowScene(false))+group(868,36,1,windowScene(true))+
- rect(370,-5,460,347,walls[n])+rect(370,320,460,21,'#383048')+
- group(387,145,.78,board)+group(658,145,.78,board)+
- rect(459,17,282,112,'#232838',10)+
- '<text x="600" y="84" fill="#fff1cd" stroke="none" text-anchor="middle" font-family="Georgia" font-size="38" font-weight="bold">OTV Agency</text>'+
- group(600,236,.8,plant())+group(43,293,1.1,plant())+group(1158,293,1.1,plant())+
- repeat(2,j=>group(j?844:356,0,1,path('M0 0V66')+oval(0,91,20,19,honey)+path('M-39 90Q-32 55 0 55Q32 55 39 90Z','#31304a'))))
-}
-let current=0
-function showRoom(n,focus){
- current=n
- startTake(n,focus)
- document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',n===j))
- const view=$('#view')
- view.scrollLeft=(view.scrollWidth-view.clientWidth)/2
- if(focus!==undefined) $('#p'+focus).scrollIntoView({block:'nearest',inline:'center'})
 }
 function openPanel(html){
  silence()
@@ -198,7 +195,6 @@ function shot(i,line,label){
  return `<div class="shot">${svg('-165 -89 330 201',group(0,4,1,actor(i)))}</div><small>${label} · ${rooms[Math.floor(i/5)]}</small><h2>${name}</h2><p>${role}</p><div class="quote">“${line}”</div>`
 }
 function meet(i){
- showRoom(Math.floor(i/5),i)
  openPanel(shot(i,team[i][2],'Confessional')+`<div class="actions"><button onclick="directory()">Cast</button><button onclick="dialog.close()">Back to office</button><button class="gold push" onclick="meet(${(i+1)%team.length})">Next interview →</button></div>`)
 }
 // Episode decisions change only this local scene. No production tools are connected.
@@ -215,14 +211,11 @@ const scenes=[
 ]
 function scene(k){
  const [i,line,...choices]=scenes[k]
- showRoom(Math.floor(i/5),i)
  openPanel(shot(i,line,choices.length?'Episode 01':'End credits')+'<div class="actions">'+(choices.length?choices.map(([text,next])=>`<button class="gold" onclick="scene(${next})">${text}</button>`).join(''):'<button onclick="scene(0)">Play again</button><button class="gold" onclick="dialog.close()">Explore the office</button>')+'</div>')
 }
-$('nav').innerHTML=rooms.map((r,n)=>`<button onclick="showRoom(${n})">${r}</button>`).join('')
 $('#cast').onclick=directory
 $('#play').onclick=()=>scene(0)
-$('#close').onclick=()=>dialog.close()
-</script><script>// Props share one coordinate system with the hands, so ownership can change at contact.
+$('#close').onclick=()=>dialog.close()</script><script>// Props share one coordinate system with the hands, so ownership can change at contact.
 function prop(type){
  const paper=rect(-23,-28,46,55,'#ffefd1',3)
  if(type===0)return path('M-33 -18H-8L0 -12H34V23H-33Z','#d78c33')+rect(-29,-13,57,27,'#fff2ce')+path('M-33 -7H37L32 24H-31Z','#ffbf48')+rect(-18,0,24,9,'#ffefd1')
@@ -231,29 +224,12 @@ function prop(type){
  if(type===3)return rect(-30,-21,60,42,'#fff5d9',3)+path('M-28 -19L0 3L28 -19')
  return rect(-16,-24,32,48,'#5d516c',5)+rect(-11,-18,22,32,'#75c5c2')+path('M-3 19H3')
 }
-function courier(i){
- return walker(i).replace('class="walker"','class="walker courier"').replace('</svg>',group(62,116,1,prop((current+2)%5))+'</svg>')
-}
 function stride(el,swing){
  el.querySelectorAll('.leg').forEach((leg,k)=>{
   const angle=swing*(k?1:-1)
   leg.setAttribute('transform','rotate('+angle*29+')')
   leg.querySelector('.shin').setAttribute('transform','translate(0 42) rotate('+Math.max(0,angle*21)+')')
  })
-}
-function route(){
- const el=$('.courier')
- if(!el)return
- // A delivery route loops between the two workstations with a stop at each end.
- const legTime=7400, time=elapsed%legTime, reverse=Math.floor(elapsed/legTime)%2
- const t=Math.max(0,Math.min(1,(time-800)/5500))
- const swing=t>0&&t<1?Math.sin(elapsed/104):0
- el.style.left=(reverse?76-52*t:24+52*t)+'%'
- el.style.top=(33+9*Math.sin(t*Math.PI)-Math.abs(swing)*.6)+'%'
- el.style.transform='translateX(-50%)'
- el.querySelector('svg').style.transform='scaleX('+(reverse?-1:1)+')'
- stride(el,swing)
- el.querySelector('.arm').setAttribute('transform','rotate('+(18+25*swing)+')')
 }
 // Reach, transfer midway through the second reply, and retract with the item.
 function exchange(el,j,time,walking,talking,swing){
@@ -292,111 +268,228 @@ const takes=[
 [20,21,'I need a budget for team building.','How much?','Twelve dollars.','Is that a pizza or a domain name?'],
 [22,20,'I’ve got a ticket about a missing order.','What’s the tracking number?','It says “Ask Cory.”','That’s our shipping department.']
 ]]
-const counters=rooms.map(()=>0)
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-let pause=reduce, sound=false, elapsed=0, line=-1, pair, script, previous=0
-const synth=window.speechSynthesis
-function silence(){if(sound&&synth)synth.cancel()}
-function speak(){
- if(!sound||!synth||pause||line<0||line>=script.length)return
- silence()
- const voice=new SpeechSynthesisUtterance(script[line])
- const voices=synth.getVoices().filter(v=>v.lang.startsWith('en')&&v.localService)
- if(voices.length)voice.voice=voices[(line%2)%voices.length]
- voice.pitch=line%2?1.12:.88
- voice.rate=1.04
- synth.speak(voice)
-}
 // Legs rotate from the hip. The lower leg bends on the return stroke.
-function walker(i,side){
+function walker(i){
  const leg=x=>group(x,121,1,'<g class="leg">'+rect(-14,-3,28,55,'#434059',8)+'<g class="shin" transform="translate(0 42)">'+rect(-13,-8,26,48,'#434059',7)+rect(-15,31,42,17,ink,7)+rect(-15,44,42,6,'#ffe5bc',2)+'</g></g>')
  const arm=x=>group(x,76,1,'<g class="arm">'+rect(-11,0,22,55,skinTone(i),11)+rect(-14,-10,28,i===3?32:57,fabric(i),12)+oval(0,54,11,12,skinTone(i))+'</g>')
- const art=svg('-100 -90 200 322',oval(0,214,73,10,'#291c3866')+'<g class="body">'+leg(-22)+leg(22)+actor(i)+arm(-55)+arm(55)+'<g class="item">'+prop((current+counters[current])%5)+'</g></g>')
- return `<button class="walker" id="p${i}" onclick="meet(${i})" aria-label="${team[i][0]}">${art}<span class="tag">${team[i][0]}</span></button>`
+ const art=svg('-100 -90 200 322',oval(0,214,73,10,'#291c3866')+'<g class="body">'+leg(-22)+leg(22)+actor(i)+arm(-55)+arm(55)+'<g class="item">'+prop(i%5)+'</g></g>')
+ return `<button class="walker" id="w${i}" onclick="meet(${i})" aria-label="${team[i][0]}">${art}</button>`
 }
-function startTake(n,focus){
- silence()
- const choices=takes[n]
- if(focus!==undefined)counters[n]=choices.findIndex(t=>t.slice(0,2).includes(focus))
- const take=choices[counters[n]]
- pair=take.slice(0,2)
- script=take.slice(2)
- elapsed=pause?2500:0
- line=-1
- const others=team.map((_,i)=>i).filter(i=>Math.floor(i/5)===n&&!pair.includes(i))
- const runner=others.splice(counters[n]%others.length,1)[0]
- const background=others.map((i,k)=>{
-  const x=[1,78,17][k]
-  return `<button class="desk" id="p${i}" style="width:${k===2?15:20}%;left:${x}%;top:${k===2?14:32}%" onclick="meet(${i})"><span class="tag">${team[i][0]}</span>${desk(i)}</button>`
- }).join('')
- $('#stage').innerHTML=room(n)+`<div class="cam"><b>● REC</b> &nbsp; CAM 0${n+1} / ${rooms[n]}</div>`+background+courier(runner)+pair.map(walker).join('')+'<div id="bubble" hidden></div>'
- $('#count').textContent='Take '+(counters[n]+1)+' / '+choices.length
- draw()
+
+// Independent department clocks share one coordinate space. Desks stay put when people leave.
+const W=1550,H=1100,topEdge=90,rowHeight=200
+const stage=$('#stage'),view=$('#view'),synth=window.speechSynthesis
+const homeX=i=>165+(i%5)*305
+const homeY=i=>topEdge+Math.floor(i/5)*rowHeight
+const short=i=>({0:'Dotty',3:'Cory',20:'Ticket Triager'})[i]||team[i][0]
+const coords=(x,y)=>`left:${100*x/W}%;top:${100*y/H}%`
+const clamp=t=>Math.max(0,Math.min(1,t))
+let elapsed=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let sound=false,following=-1,zoom=1,previous=0
+const colors=['#ffcb73','#f69baa','#93d5f0','#c2a1ff','#86dfbd']
+const clocks=takes.map((scripts,n)=>({scripts,n,offset:[6500,17100,11800,1200,22400][n],beat:4175,last:-1}))
+function scenery(){
+ const panes=repeat(6,k=>group(12+k*255,6,1,rect(0,0,246,80,'url(#sky)',5)+
+  repeat(12,j=>rect(20*j+3,35+(j*13+k*17)%32,20,45-(j*13+k*17)%32,'#685677'))+
+  rect(119,0,8,80,wood)+rect(-3,75,252,9,'#ffd291')))
+ const carpet=repeat(25,k=>path(`M${k*66} 94v1006`))+repeat(16,k=>path(`M0 ${95+k*66}h1550`))
+ const labels=rooms.map((label,n)=>group(0,topEdge+n*rowHeight,1,
+  rect(10,4,37,191,'#322638',14)+
+  `<text transform="translate(35 100) rotate(-90)" text-anchor="middle" stroke="none" fill="${colors[n]}" font-size="18" font-weight="800">${label}</text>`+
+  group(1510,145,.57,plant()))).join('')
+ const lounge=group(980,970,1,rect(0,13,235,90,'#743c48',22)+rect(8,0,219,75,'#d87559',22)+
+  rect(10,63,215,33,'#f19b70',14)+rect(-4,43,34,63,wood,14)+rect(205,43,34,63,wood,14)+
+  path('M117 9V92')+rect(33,30,42,37,honey,8)+rect(152,30,40,39,'#5baba0',8)+
+  group(363,62,.8,plant()))
+ return svg('0 0 1550 1100','<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a67cb2"/><stop offset="1" stop-color="#ffc97b"/></linearGradient></defs>'+
+  rect(0,0,W,H,'#937b85')+'<g stroke="#796274" stroke-width="1">'+carpet+'</g>'+repeat(5,k=>group(0,topEdge+k*rowHeight,1,'<g stroke="none">'+repeat(5,j=>rect(75+j*305,89,180,106,'#3c283633',20))+'</g>'))+panes+rect(0,89,W,8,wood)+
+  rect(585,7,380,76,ink,15)+'<text x="775" y="57" fill="#ffe9c7" stroke="none" text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="40">OTV Agency</text>'+labels+lounge)
 }
-function nextTake(){
- counters[current]=(counters[current]+1)%takes[current].length
- showRoom(current)
+stage.innerHTML=scenery()+team.map(([name],i)=>
+ `<button class="desk" id="p${i}" aria-label="${name}" style="${coords(homeX(i),homeY(i)+57)};--delay:-${i*.37}s" onclick="meet(${i})">${desk(i)}<span class="tag">${short(i)}</span></button>`+walker(i)
+).join('')+clocks.map(({n})=>`<button class="chat" style="--accent:${colors[n]}" id="chat${n}" onclick="listen(${n})" hidden></button>`).join('')
+const people=team.map((_,i)=>{
+ const el=$('#w'+i)
+ el.hidden=true
+ return {el,seat:$('#p'+i),art:el.querySelector('svg'),item:el.querySelector('.item')}
+})
+function occupy(i,away){
+ const {el,seat}=people[i]
+ if(el.hidden!==away)return
+ seat.classList.toggle('empty',away)
+ seat.disabled=away
+ el.hidden=!away
 }
-function draw(){
- const beat=4100, enter=2200, end=enter+script.length*beat
- if(elapsed>end+3450){nextTake();return}
- const step=Math.floor((elapsed-enter)/beat)
- const reaction=elapsed>=end&&elapsed<end+1250
- const progress=reduce?1:Math.max(0,Math.min(1,elapsed/enter,(end+3450-elapsed)/2200))
- const walking=progress<1
- if(step!==line){
-  line=step
-  const bubble=$('#bubble')
-  bubble.hidden=line<0||line>=script.length
-  if(!bubble.hidden){
-   bubble.className=line%2?'right':''
-   bubble.innerHTML='<strong>'+team[pair[line%2]][0]+'</strong>'+script[line]
-   speak()
+function move(i,x,y,face,swing){
+ const {el,art}=people[i]
+ el.style.left=x/W*100+'%'
+ el.style.top=(y-3*Math.abs(swing))/H*100+'%'
+ art.style.transform='scaleX('+face+')'
+ stride(el,swing)
+}
+// Walk out into the aisle, approach a colleague's desk, then retrace the route.
+function visit(c){
+ const {n,beat,scripts}=c
+ const length=4*beat+9800
+ const now=elapsed+c.offset
+ const round=Math.floor(now/length), t=now%length
+ const [a,b,...lines]=scripts[round%scripts.length]
+ const time=t-4900, line=Math.floor(time/beat)
+ const live=line>=0&&line<4
+ const direction=homeX(a)<homeX(b)?1:-1
+ const center=homeX(b)-direction*152
+ const y=homeY(b)
+ if(c.round!==round){
+  if(c.pair)c.pair.forEach(i=>occupy(i,false))
+  c.round=round
+  c.pair=[a,b]
+  c.pair.forEach(i=>{
+   occupy(i,true)
+   people[i].item.innerHTML=prop((n+round)%5)
+  })
+  c.box=$('#chat'+n)
+  c.box.style.left=center/W*100+'%'
+  c.box.style.top=(y+61)/H*100+'%'
+ }
+ if(c.last!==line){
+  c.last=line
+  c.box.hidden=!live
+  c.live=live
+  c.speaker=c.pair[line%2]
+  c.text=live?lines[line]:''
+  if(live){
+   c.box.innerHTML=`<b>${short(c.speaker)}</b> ${c.text}`
+   c.box.style.setProperty('--tip',direction*(line%2?1:-1)>0?'60%':'40%')
+  }
+  if(following===n){
+   caption(true)
+   if(live&&line===0&&zoom>1)centerOn(c.box)
   }
  }
- $('#stage').classList.toggle('reaction',reaction)
- route()
- pair.forEach((id,j)=>{
-  const el=$('#p'+id), direction=j?-1:1
-  const phase=elapsed/112+j*1.45
-  const strideAmount=walking?Math.sin(phase):0
-  const talking=line>=0&&line<script.length&&line%2===j&&elapsed-enter-line*beat<Math.min(3650,script[line].length*62+400)
-  el.style.left=(50-direction*(40-31*progress))+'%'
-  el.style.top=(32+progress*11-Math.abs(strideAmount)*.9)+'%'
-  el.style.transform='translateX(-50%) scale('+(0.84+progress*.16)+')'
-  el.querySelector('svg').style.transform='scaleX('+(direction*(elapsed>end+1250?-1:1))+')'
-  el.classList.toggle('speaking',talking)
-  el.classList.toggle('glance',reaction&&j===0)
-  stride(el,strideAmount)
-  exchange(el,j,elapsed-enter,walking,talking,strideAmount)
+ const distance=Math.min(t,length-t)
+ c.pair.forEach((i,j)=>{
+  const side=j?-direction:direction
+  const target=center-side*43
+  const p=clamp((distance-(j?2350:100))/(j?1850:4380))
+  occupy(i,p>0)
+  if(p===0)return
+  const walking=p<1
+  const swing=walking?Math.sin(elapsed/103+i):0
+  const speaking=live&&line%2===j&&time%beat<Math.min(3650,520+70*c.text.length)
+  const x=homeX(i)+(target-homeX(i))*p
+  const {el}=people[i]
+  move(i,x,y+66+15*Math.sin(p*Math.PI),side*(time>beat*4+400?-1:1),swing)
+  el.style.setProperty('--gaze',side*(i%2?0:3)+'px')
+  el.classList.toggle('speaking',speaking)
+  el.classList.toggle('glance',line===4&&!j)
+  exchange(el,j,time,walking,speaking,swing)
  })
+ return live
 }
-// One timeline for the room. Modal interviews and background tabs suspend the action.
+// Two other employees carry deliveries through the center aisles between departments.
+function delivery(c){
+ const loop=13250, t=(elapsed+c.offset)%loop
+ const destination=c.n===0?2:4
+ const candidates=[0,1,2,3,4].map(k=>5*c.n+k).filter(i=>!c.pair.includes(i))
+ if(c.runner===undefined||c.pair.includes(c.runner)||t<c.deliveryTime){
+  if(c.runner!==undefined&&!c.pair.includes(c.runner))occupy(c.runner,false)
+  c.runner=candidates[Math.floor((elapsed+c.offset)/loop)%candidates.length]
+  occupy(c.runner,true)
+  const dest=clocks[destination]
+  const arrival=Math.floor((elapsed-t+6600+dest.offset)/26500)
+  const [from,to]=dest.scripts[arrival%dest.scripts.length]
+  const busy=homeX(to)-Math.sign(to-from)*152
+  c.aisle=(c.n===0?[317,622,927]:[927,622,317]).find(x=>Math.abs(x-busy)>180)
+  people[c.runner].item.innerHTML=prop((arrival+c.n+2)%5)
+ }
+ c.deliveryTime=t
+ const i=c.runner,{el,item}=people[i]
+ const start=homeX(i), aisle=c.aisle, end=aisle+(c.n?-32:32)
+ const t1=clamp(Math.min(t,loop-t)/6300)
+ const x=start+(aisle-start)*clamp(t1*2.5)+(end-aisle)*clamp((t1-.8)*5)
+ const y=homeY(i)+77+(destination-c.n)*rowHeight*clamp((t1-.4)*2.5)
+ const swing=t1<1?Math.sin(elapsed/115):0
+ move(i,x,y,Math.sign((t1>.8?end-aisle:aisle-start)*(t>6625?-1:1))||1,swing)
+ el.classList.remove('speaking','glance')
+ el.querySelectorAll('.arm')[0].setAttribute('transform','rotate('+(12+24*swing)+')')
+ el.querySelectorAll('.arm')[1].setAttribute('transform','rotate(-36)')
+ item.setAttribute('transform','translate(81 110)')
+ item.style.display=t>6800?'none':''
+}
+function silence(){if(sound&&synth)synth.cancel()}
+function caption(read){
+ const c=clocks[following]
+ $('#release').hidden=!c
+ $('#caption').textContent=!c?'Select a conversation to follow it. Tap a teammate for an interview.':
+ c.live?team[c.speaker][0]+' · '+c.text:rooms[following]+' · Between conversations'
+ if(read&&sound&&c?.live&&!paused&&!dialog.open){
+  silence()
+  const voice=new SpeechSynthesisUtterance(c.text)
+  voice.pitch=c.last%2?1.12:.9
+  voice.rate=1.06
+  synth.speak(voice)
+ }
+}
+function centerOn(box){
+ view.scrollLeft=box.offsetLeft-view.clientWidth/2
+ view.scrollTop=box.offsetTop+stage.clientWidth*.035-view.clientHeight/2
+}
+function listen(n){
+ silence()
+ following=n
+ if(n>=0&&zoom>1&&clocks[n].live)centerOn(clocks[n].box)
+ clocks.forEach(c=>c.box.setAttribute('aria-pressed',String(c.n===n)))
+ caption(true)
+}
+function draw(){
+ const active=clocks.filter(visit)
+ delivery(clocks[0])
+ delivery(clocks[2])
+ const status=active.length+' conversations'
+ if($('#count').textContent!==status)$('#count').textContent=status
+}
 function frame(now){
- if(!pause&&!dialog.open&&!document.hidden){
-  elapsed+=Math.min(70,now-previous)
+ if(!paused&&!dialog.open&&!document.hidden&&now-previous>=32){
+  elapsed+=Math.min(80,now-previous)
+  previous=now
   draw()
  }
- previous=now
  requestAnimationFrame(frame)
 }
 function setPause(value){
- pause=value
- $('#pause').textContent=pause?'▶ Resume':'Ⅱ Pause'
- $('#stage').classList.toggle('paused',pause)
- if(pause)silence()
+ paused=value
+ $('#pause').textContent=paused?'▶ Resume':'Ⅱ Pause'
+ stage.classList.toggle('paused',paused)
+ if(paused)silence()
+ else caption(true)
 }
-$('#pause').onclick=()=>setPause(!pause)
-$('#skip').onclick=nextTake
+function resize(z){
+ const x=(view.scrollLeft+view.clientWidth/2)/stage.offsetWidth
+ const y=(view.scrollTop+view.clientHeight/2)/stage.offsetHeight
+ zoom=Math.max(1,Math.min(5,z))
+ stage.style.width=zoom*100+'%'
+ view.scrollLeft=x*stage.offsetWidth-view.clientWidth/2
+ view.scrollTop=y*stage.offsetHeight-view.clientHeight/2
+ if(zoom>1&&clocks[following]?.live)centerOn(clocks[following].box)
+ $('#minus').disabled=zoom===1
+ $('#plus').disabled=zoom===5
+}
+$('#release').onclick=()=>listen(-1)
+$('#plus').onclick=()=>resize(zoom*1.55)
+$('#minus').onclick=()=>resize(zoom/1.55)
+$('#fit').onclick=()=>resize(1)
+$('#pause').onclick=()=>setPause(!paused)
 $('#audio').hidden=!synth
 $('#audio').onclick=()=>{
  silence()
  sound=!sound
  $('#audio').textContent=sound?'Voices on':'Voices off'
- if(sound)speak()
+ if(sound&&following===-1)listen(clocks.find(c=>c.live)?.n??0)
+ else caption(true)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
-setPause(pause)
-showRoom(0)
+draw()
+setPause(paused)
+resize(1)
 requestAnimationFrame(frame)
 </script></html>
